@@ -1,0 +1,69 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Barcha sahifalar index.html ga yo'naltiriladi (React Router uchun).
+# Haqiqiy fayllar (video, rasm, funksiya) bu qoidadan ta'sirlanmaydi.
+# sitemap.xml mahsulotlardan avtomatik yasaladi (Google uchun). Bu qoida "/*" dan OLDIN turishi shart.
+[[redirects]]
+  from = "/sitemap.xml"
+  to = "/.netlify/functions/sitemap"
+  status = 200
+
+# /product/:id — mahsulotga xos Open Graph/Twitter metadata SERVER tomonida qo'shiladi (Telegram, WhatsApp, Facebook JS ishlatmaydi).
+# Brauzer shu javobdagi React ilovasini odatdagidek yuklaydi, shuning uchun navigatsiya o'zgarmaydi. "/*" dan OLDIN turishi shart.
+[[redirects]]
+  from = "/product/:id"
+  to = "/.netlify/functions/product-meta?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# ---- Xavfsizlik sarlavhalari ----
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Cross-Origin-Opener-Policy = "same-origin"
+    # Faqat o'z kodimiz va Supabase ruxsat etiladi. Agar saytda biror narsa ko'rinmay qolsa,
+    # shu bitta qatorni vaqtincha o'chirib tekshirib ko'ring.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://plausible.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self'; font-src 'self' data:; connect-src 'self' https://*.supabase.co https://plausible.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+# Admin sahifasi qidiruv tizimlariga ko'rsatilmaydi
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# Buyurtmani kuzatish sahifasi shaxsiy: qidiruv tizimlariga ko'rsatilmaydi (sitemap'da ham yo'q, robots.txt da yopilgan)
+[[headers]]
+  for = "/track*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# Tezlik uchun uzoq muddatli kesh
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/seq/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
